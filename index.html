@@ -33,7 +33,7 @@ details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}summ
 <body>
 <div id="app"></div>
 <script>
-const SEALED = {"salt": "7XGO8U4F83HDC6LI3Qpawg==", "iterations": 310000, "iv": "PTE161kH0jIE0Q6S", "data": "PdoN9iYRjlDaHUOkaW8UCssy5X7yQLDuuEYtM+PBTwWxbp77jJPsLkmXkqqOfiuz0geiH4LK9POHPgz6Qs//PS0J/re/Pa9wyymcIaDGlkrsM1HMTN8Faln2wzTNvMavaqfoKcnwTYGtsyP8kuKky4T2j+n/R7OiC8yeRtKoqQhrCHSujggFfFg1HWjhA76dcYIHRJfAbXmyYQmlnRmT+Mu++pPay2ytgiKlvtkMdVmHNnNf58Z7WPuZgtZZlkA7c+yEWGmhA/sl9kR+U8fEsHT4sd/3vojEEm2ucDr2lbTjIZLS4Y06ZDt8eozkYGU4ejNFBv95MIThzMGuDC4VbsPZUfyKiRSTRerWq2znvXCjMTwvNHiAaBMH1QzpDkBxBshU5MwP/SqXuLDBleui9nmfMSXyjTRRvuUb7dz13Os12jspOv4b97gWAoPwVrZimyD02adIdH/cM5hIM5sUWx13gbIvl+vAyWhLIsh2v7SRaKRGqDYSEITc80/CzIGc9B/WT48OUhcNoQlyIQZbOELmVEYicBNRGIReVXfT2YuYR5A63hpLKD6FwevJi7PCZ/zVCwCevBH7WqGUj00PXm8y/YHpNkkWtBwneQIyQ8/DJTcqu9rMN1C8ExROe9e+lqkBwqLCttYuizWY9mO4dqbDkE7L7XRcoRUs6q+5D6UcC0pidylXghB5ZD7f8EBLmZyyZoajMxyD39oGI3d7C9QwsXvDHo2CYnQzg2DU0w0QRnEPxx/x9DCreVjz8B2SD+9evlfNEpvi8YQJfiPHIYAdUBrhLPIUf8gANhKsvunTNfkEH8K6GMGW+/1uQpdI64BrJfYkX0NBoJxmE+lwIakZkvbct8DtMawRNZGP4swV1In7MLltDH4cSwEk5BiP+1wyTeczQm2vQ4fvxqDubjBpYYC2sY8ySjRYQvLkW3UapJDEAeN9Pr7Teahhk3Wo/MH58d28pFhaZXbveiwSs4clN0uu9X2F+3cUC6qg1X/YGcFJ9CEI9wvR"};
+let SEALED = {"salt": "7XGO8U4F83HDC6LI3Qpawg==", "iterations": 310000, "iv": "oz83rfVBPLnSBita", "data": "Vv6MG6Csj0SKbAPqiRi7+2dmJQnPpCJC676h2v4Yxdy6mo+cDhQdUeGTrxgVQhYP0NYAuM7E40LnoZ1VIxUubyujVb6T6m7vlfHsBVUceNvph77fJQl6tsiykoqQ74nq6v+qj8a1D0gJfwif7HzlWb9D/KtNJf30YYOFpFzuQljCmVgTRPLbTbKLgE0dHnPyvD6ffCI2+As4p5r1X03ZSZYjegPQyylww7/JQD/4E5hZjDSV5uGfEcLthao+3tVz1hhn+Q1iXPd/WoMTGCzQ28dWDkjZAcTJqyIjliSo+bzoTiERhLvcQ5tSg6BMah+ZwKqVX6UEiRS1/mnY/UX31kjSQ+gpOPdPGw5DmtONqrWNbwHkqJB5ktu8pFIXzIYo6AqyQYWdnPpec0GhPmeTP/l6kguQm7J5ulGOMvJalSavYLZNbg5Gn76i+8HyK0jXTW+nY/6pFzlMTahCByeo0OM8aRZIXUoO9GoEJbV36VcruBud4si8BNB+5H2lbpMDEvLVdO04acg1HNDphlJP7dYARvBurbljmzNRFrSzM5NWu9oCr5RT4CWayOI//nnUGOgQlPpAcm32UFPRiv3DLkg53ZXwc5BZzUjSdu3AGt/e9HLVRIqhBON8ObCxBHf1me8/QDmgPw9yY6SDkE//gXU1gFhOmlgUiNxX1Pidwtwahv+xhrbngbUM1MsULYs3fF2wX0fyEgeMFRD3yd/nBWGUtgZ2Pkru3tTb9KZyy5UWszEUioPhQMtUXUdqW33LKPiHWCfJLQDCbmXWy6V9Ybafm8kjWMuQUtkhJgNnXGF4fh8EjhGJvCjZSxgTQCAYO/bZwbDqTXaG1Zp4/JuUwhx9CZ9WNaypVMHw1pDmWZ5ULqlz7DoRBSlHuVgKzLwWh2w59uN4EBqRcO22uMBP5Q96dQROLCO/USa7Lll09nzfToAHOUR2t3RgHClEirtftEyonCYiPQ8aYjSiNu0Al5okG0Kf543mZ/5r+hGaFHyUfz52A0/pXMVH"};
 const STORE = 'linear-relatorio-chave';
 const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -44,6 +44,15 @@ const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov
 const monthLabel = (k) => MONTHS[Number(k.slice(5, 7)) - 1] + '/' + k.slice(2, 4);
 const dateBR = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '—';
 
+// 01/12/2026: o GitHub guarda a página por alguns minutos; se a senha não bate, busca a versão mais nova.
+async function latest() {
+  try {
+    const html = await (await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'})).text();
+    const found = html.match(/SEALED = (\{.*?\});/);
+    if (found) { const fresh = JSON.parse(found[1]); const changed = fresh.data !== SEALED.data; SEALED = fresh; return changed; }
+  } catch (e) {}
+  return false;
+}
 async function open(key) {
   const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(SEALED.iv)}, key, b64(SEALED.data));
   return JSON.parse(new TextDecoder().decode(plain));
@@ -66,9 +75,11 @@ function lockScreen() {
   document.getElementById('app').replaceChildren(box);
   const go = async () => {
     const err = box.querySelector('#err'); err.textContent = '';
+    const password = box.querySelector('#pw').value;
     try {
-      const key = await fromPassword(box.querySelector('#pw').value);
-      const data = await open(key);
+      let key = await fromPassword(password), data;
+      try { data = await open(key); }
+      catch (e) { if (!(await latest())) throw e; key = await fromPassword(password); data = await open(key); }
       const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
       localStorage.setItem(STORE, btoa(String.fromCharCode(...raw)));
       render(data);
@@ -115,7 +126,11 @@ function render(d) {
 }
 (async () => {
   if (!SEALED) { document.getElementById('app').textContent = 'Relatório ainda não gerado.'; return; }
-  try { const key = await remembered(); if (key) { render(await open(key)); return; } } catch (e) { localStorage.removeItem(STORE); }
+  try { const key = await remembered(); if (key) { render(await open(key)); return; } }
+  catch (e) {
+    try { const key = await remembered(); if (await latest()) { render(await open(key)); return; } } catch (e2) {}
+    localStorage.removeItem(STORE);
+  }
   lockScreen();
 })();
 </script>
