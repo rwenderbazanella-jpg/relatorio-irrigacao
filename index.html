@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Linear Irrigação · Relatório</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--line:#e3e9f1;--text:#16233a;--muted:#6b7a90;--blue:#2563c9;--cyan:#0e8fa8;--amber:#b7791f;--red:#c53030;--green:#2f855a}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px 18px;display:flex;align-items:center;gap:12px}
+header b{font-size:16px}header small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.logo{width:38px;height:38px;border-radius:10px;background:#0f2a44;color:#39b9d0;display:flex;align-items:center;justify-content:center;font-weight:700}
+main{max-width:860px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.kpi b{display:block;font-size:22px;margin:6px 0 2px}.kpi small{font-size:12px;color:var(--muted)}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:12px}
+h2{font-size:15px;margin:0 0 4px}.sub{font-size:12px;color:var(--muted);margin:0 0 10px}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.row:first-of-type{border-top:0}
+.grow{flex:1;min-width:0}.grow small{display:block;color:var(--muted);font-size:12px}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;white-space:nowrap;background:#fdf3e1;color:var(--amber)}.pill.red{background:#fde8e8;color:var(--red)}.pill.blue{background:#e6effb;color:var(--blue)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:5px}.bar i{display:block;height:6px;border-radius:3px;background:var(--cyan)}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}summary{list-style:none;cursor:pointer;padding:9px 0}summary::-webkit-details-marker{display:none}
+.detail{padding:0 0 10px 12px;font-size:13px}.detail .row{font-size:13px}
+.lock{max-width:360px;margin:12vh auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.lock input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:16px;margin:14px 0 10px}
+.lock button,.foot button{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:15px;width:100%}
+.err{color:var(--red);font-size:13px;min-height:18px}.foot{text-align:center;color:var(--muted);font-size:12px;margin:18px 0 30px}
+.foot button{width:auto;background:transparent;color:var(--muted);border:1px solid var(--line);padding:6px 12px;font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SEALED = /*__SEALED__*/null;
+const STORE = 'linear-relatorio-chave';
+const $ = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstChild; };
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl = (v) => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+const hrs = (v) => Number(v || 0).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + ' h';
+const b64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const MONTHS = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const monthLabel = (k) => MONTHS[Number(k.slice(5, 7)) - 1] + '/' + k.slice(2, 4);
+const dateBR = (iso) => iso ? iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4) : '—';
+
+async function open(key) {
+  const plain = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b64(SEALED.iv)}, key, b64(SEALED.data));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+async function fromPassword(password) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt: b64(SEALED.salt), iterations: SEALED.iterations, hash: 'SHA-256'},
+                                 base, {name: 'AES-GCM', length: 256}, true, ['decrypt']);
+}
+async function remembered() {
+  const raw = localStorage.getItem(STORE);
+  if (!raw) return null;
+  return crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', true, ['decrypt']);
+}
+function lockScreen() {
+  const box = $(`<div class="lock"><div class="logo" style="margin:0 auto">L</div>
+    <h2 style="margin-top:12px">Relatório da Irrigação</h2><p class="sub">Digite a senha uma vez. Este aparelho fica lembrado.</p>
+    <input type="password" id="pw" placeholder="Senha do relatório" autocomplete="current-password">
+    <div class="err" id="err"></div><button id="go">Entrar</button></div>`);
+  document.getElementById('app').replaceChildren(box);
+  const go = async () => {
+    const err = box.querySelector('#err'); err.textContent = '';
+    try {
+      const key = await fromPassword(box.querySelector('#pw').value);
+      const data = await open(key);
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+      localStorage.setItem(STORE, btoa(String.fromCharCode(...raw)));
+      render(data);
+    } catch (e) { err.textContent = 'Senha incorreta.'; }
+  };
+  box.querySelector('#go').onclick = go;
+  box.querySelector('#pw').onkeydown = (e) => { if (e.key === 'Enter') go(); };
+}
+function render(d) {
+  const top = Math.max(1, ...d.types.map(t => t.hours));
+  const boss = d.boss_quotes.map(q => `<div class="row"><div class="grow">${esc(q.client)}<small>${esc(q.service)} · ${brl(q.value)}</small></div>
+      <span class="pill ${q.days > 14 ? 'red' : ''}">${q.days == null ? 'com você' : q.days + ' dias'}</span></div>`).join('')
+      || '<p class="sub">Nenhum orçamento esperando a sua decisão.</p>';
+  const types = d.types.map(t => `<details><summary><div class="row" style="border:0;padding:0"><div class="grow">${esc(t.type)}
+      <div class="bar"><i style="width:${Math.round(100 * t.hours / top)}%"></i></div></div><b>${hrs(t.hours)}</b></div></summary>
+      <div class="detail">${t.clients.map(c => `<div class="row"><div class="grow">${esc(c.client)}<small>${esc(c.people.join(', '))}${c.notes.length ? ' · ' + esc(c.notes[0]) : ''}</small></div><span>${hrs(c.hours)}</span></div>`).join('')}</div></details>`).join('')
+      || '<p class="sub">Sem horas registradas neste mês.</p>';
+  const recv = d.receivable.map(r => `<div class="row"><div class="grow">${monthLabel(r.month)}</div><b>${brl(r.amount)}</b></div>`).join('')
+      || '<p class="sub">Nenhum acordo de pagamento registrado.</p>';
+  const works = d.works.map(w => `<div class="row"><div class="grow">${esc(w.client)}<small>${esc(w.situation || w.title)}${w.pending.length ? ' · falta: ' + esc(w.pending.join('; ')) : ''}</small></div><span class="pill blue">${esc(w.stage)}</span></div>`).join('')
+      || '<p class="sub">Nenhuma obra com situação registrada.</p>';
+  const incidents = d.incidents.map(i => `<div class="row"><div class="grow">${esc(i.reason)}</div><span>${hrs(i.hours)} perdidas</span></div>`).join('');
+  document.getElementById('app').replaceChildren($(`<div>
+    <header><div class="logo">L</div><div><b>Linear Irrigação · ${esc(d.month)}</b><small>Atualizado em ${esc(d.generated)}</small></div></header>
+    <main>
+      <div class="grid">
+        <div class="kpi"><span>Horas no mês</span><b>${hrs(d.hours_total)}</b><small>campo e escritório</small></div>
+        <div class="kpi"><span>Faturado no mês</span><b>${brl(d.invoiced_month)}</b><small>${brl(d.approved_to_invoice)} aprovado a faturar</small></div>
+        <div class="kpi"><span>A receber</span><b>${brl(d.receivable_total)}</b><small>${d.overdue ? brl(d.overdue) + ' em atraso' : 'nada em atraso'}</small></div>
+        <div class="kpi"><span>Com você</span><b>${d.boss_quotes.length}</b><small>orçamentos esperando decisão</small></div>
+      </div>
+      <section><h2>Esperando a sua decisão</h2><p class="sub">Orçamentos prontos entregues pelo projetista; dias desde a entrega</p>${boss}</section>
+      <section><h2>Horas por tipo de serviço</h2><p class="sub">Toque num tipo para ver clientes, quem foi e o que aconteceu</p>${types}</section>
+      <section><h2>A receber por mês</h2><p class="sub">Acordos de pagamento registrados nas obras</p>${recv}</section>
+      <section><h2>Obras em andamento</h2><p class="sub">Etapa, situação agora e o que falta para entregar</p>${works}</section>
+      <section><h2>Agenda e imprevistos</h2>
+        <div class="row"><div class="grow">Serviço planejado até</div><b>${dateBR(d.booked_until)}</b></div>
+        <div class="row"><div class="grow">Solicitações de clientes na fila</div><b>${d.queue.count}${d.queue.urgent ? ' · ' + d.queue.urgent + ' urgentes' : ''}</b></div>
+        <div class="row"><div class="grow">Orçamentos aguardando o cliente</div><b>${d.waiting_client.count} · ${brl(d.waiting_client.value)}</b></div>
+        ${incidents}</section>
+      <div class="foot">Somente leitura · dados do Painel Linear<br><button id="out">Esquecer este aparelho</button></div>
+    </main></div>`));
+  document.getElementById('out').onclick = () => { localStorage.removeItem(STORE); lockScreen(); };
+}
+(async () => {
+  if (!SEALED) { document.getElementById('app').textContent = 'Relatório ainda não gerado.'; return; }
+  try { const key = await remembered(); if (key) { render(await open(key)); return; } } catch (e) { localStorage.removeItem(STORE); }
+  lockScreen();
+})();
+</script>
+</body>
+</html>
